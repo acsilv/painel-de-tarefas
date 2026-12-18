@@ -1,5 +1,6 @@
 """Interface HTTP local para o painel de tarefas."""
 from html import escape
+from urllib.parse import parse_qs
 
 from .domain import STATES
 
@@ -24,6 +25,18 @@ def options(values, selected):
     return "".join(f'<option value="{escape(v)}"{" selected" if v == selected else ""}>{escape(v)}</option>' for v in values)
 
 
+def form(task=None):
+    title = escape(task.title) if task else ""
+    description = escape(task.description) if task else ""
+    state = task.state if task else STATES[0]
+    action = f"/tasks/{task.id}" if task else "/tasks"
+    return f"""<form class="editor" method="post" action="{action}">
+    <label>Título <input name="title" required maxlength="120" value="{title}"></label>
+    <label>Descrição <textarea name="description" maxlength="1000">{description}</textarea></label>
+    <label>Estado <select name="state">{options(STATES, state)}</select></label>
+    <button type="submit">Salvar tarefa</button></form>"""
+
+
 class Application:
     def __init__(self, repository):
         self.repo = repository
@@ -35,13 +48,26 @@ class Application:
             cards = "".join(f"<article><h3>{escape(t.title)}</h3><p>{escape(t.description)}</p></article>"
                             for t in tasks if t.state == state)
             columns.append(f"<section><h2>{escape(state)}</h2>{cards or '<p>Sem tarefas.</p>'}</section>")
-        return layout("<h1>Painel de tarefas</h1><div class='board'>" + "".join(columns) + "</div>")
+        return layout("<h1>Painel de tarefas</h1>" + form() + "<div class='board'>" + "".join(columns) + "</div>")
 
     def __call__(self, environ, start_response):
-        if environ["REQUEST_METHOD"] == "GET" and environ["PATH_INFO"] == "/":
+        method, path = environ["REQUEST_METHOD"], environ["PATH_INFO"]
+        headers = [("Content-Type", "text/html; charset=utf-8")]
+        if method == "GET" and path == "/":
             body, status = self.board(), "200 OK"
+        elif method == "POST" and path == "/tasks":
+            try:
+                size = int(environ.get("CONTENT_LENGTH") or 0)
+                if size < 0 or size > 8192:
+                    raise ValueError("Formulário muito grande.")
+                data = parse_qs(environ["wsgi.input"].read(size).decode("utf-8"), keep_blank_values=True)
+                self.repo.create(data.get("title", [""])[0], data.get("description", [""])[0], data.get("state", [""])[0])
+                start_response("303 See Other", [("Location", "/")])
+                return [b""]
+            except (ValueError, UnicodeError) as exc:
+                body, status = layout(f"<h1>Dados inválidos</h1><p>{escape(str(exc))}</p><a href='/'>Voltar</a>"), "400 Bad Request"
         else:
             body, status = layout("<h1>Página não encontrada</h1>"), "404 Not Found"
         data = body.encode("utf-8")
-        start_response(status, [("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(data)))])
+        start_response(status, headers + [("Content-Length", str(len(data)))])
         return [data]
