@@ -2,7 +2,7 @@
 from html import escape
 from urllib.parse import parse_qs
 
-from .domain import STATES
+from .domain import PRIORITIES, STATES
 
 
 def layout(content):
@@ -29,11 +29,13 @@ def form(task=None):
     title = escape(task.title) if task else ""
     description = escape(task.description) if task else ""
     state = task.state if task else STATES[0]
+    priority = task.priority if task else PRIORITIES[0]
     action = f"/tasks/{task.id}" if task else "/tasks"
     return f"""<form class="editor" method="post" action="{action}">
     <label>Título <input name="title" required maxlength="120" value="{title}"></label>
     <label>Descrição <textarea name="description" maxlength="1000">{description}</textarea></label>
     <label>Estado <select name="state">{options(STATES, state)}</select></label>
+    <label>Prioridade <select name="priority">{options(PRIORITIES, priority)}</select></label>
     <button type="submit">Salvar tarefa</button></form>"""
 
 
@@ -46,7 +48,7 @@ class Application:
         columns = []
         for state in STATES:
             cards = "".join(
-                f"<article><h3>{escape(t.title)}</h3><p>{escape(t.description)}</p>"
+                f"<article><h3>{escape(t.title)}</h3><p>{escape(t.description)}</p><p>Prioridade: {escape(t.priority)}</p>"
                 f"<a href='/tasks/{t.id}/edit'>Editar</a> "
                 f"<form method='post' action='/tasks/{t.id}/delete'>"
                 "<button type='submit'>Excluir</button></form></article>"
@@ -79,7 +81,7 @@ class Application:
                     if size < 0 or size > 8192:
                         raise ValueError("Formulário muito grande.")
                     data = parse_qs(environ["wsgi.input"].read(size).decode("utf-8"), keep_blank_values=True)
-                    values = (data.get("title", [""])[0], data.get("description", [""])[0], data.get("state", [""])[0])
+                    values = (data.get("title", [""])[0], data.get("description", [""])[0], data.get("state", [""])[0], data.get("priority", ["Normal"])[0])
                     if item:
                         if not self.repo.update(int(item[1]), *values):
                             raise LookupError("Tarefa não encontrada.")

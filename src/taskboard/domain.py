@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 
 STATES = ("A fazer", "Em progresso", "Concluído")
+PRIORITIES = ("Normal", "Alta", "Crítica")
 
 
 @dataclass(frozen=True)
@@ -10,6 +11,7 @@ class Task:
     title: str
     description: str
     state: str
+    priority: str = "Normal"
 
 
 def validate(title: str, description: str, state: str) -> tuple[str, str, str]:
@@ -22,3 +24,9 @@ def validate(title: str, description: str, state: str) -> tuple[str, str, str]:
     if state not in STATES:
         raise ValueError("Estado inválido.")
     return title, description, state
+
+
+def validate_priority(priority: str) -> str:
+    if priority not in PRIORITIES:
+        raise ValueError("Prioridade inválida.")
+    return priority
