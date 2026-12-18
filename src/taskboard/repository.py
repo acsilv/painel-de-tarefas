@@ -33,3 +33,12 @@ class Repository:
         with closing(self.connect()) as db, db:
             cursor = db.execute("INSERT INTO tasks (title, description, state) VALUES (?, ?, ?)", values)
             return cursor.lastrowid
+
+    def update(self, task_id, title, description, state):
+        values = validate(title, description, state)
+        with closing(self.connect()) as db, db:
+            return db.execute("UPDATE tasks SET title = ?, description = ?, state = ? WHERE id = ?", (*values, task_id)).rowcount > 0
+
+    def delete(self, task_id):
+        with closing(self.connect()) as db, db:
+            return db.execute("DELETE FROM tasks WHERE id = ?", (task_id,)).rowcount > 0

@@ -45,29 +45,51 @@ class Application:
         tasks = self.repo.list()
         columns = []
         for state in STATES:
-            cards = "".join(f"<article><h3>{escape(t.title)}</h3><p>{escape(t.description)}</p></article>"
-                            for t in tasks if t.state == state)
+            cards = "".join(
+                f"<article><h3>{escape(t.title)}</h3><p>{escape(t.description)}</p>"
+                f"<a href='/tasks/{t.id}/edit'>Editar</a> "
+                f"<form method='post' action='/tasks/{t.id}/delete'>"
+                "<button type='submit'>Excluir</button></form></article>"
+                for t in tasks if t.state == state
+            )
             columns.append(f"<section><h2>{escape(state)}</h2>{cards or '<p>Sem tarefas.</p>'}</section>")
         return layout("<h1>Painel de tarefas</h1>" + form() + "<div class='board'>" + "".join(columns) + "</div>")
 
     def __call__(self, environ, start_response):
+        import re
         method, path = environ["REQUEST_METHOD"], environ["PATH_INFO"]
+        status, body = "404 Not Found", layout("<h1>Página não encontrada</h1>")
         headers = [("Content-Type", "text/html; charset=utf-8")]
+        edit = re.fullmatch(r"/tasks/(\d+)/edit", path)
+        item = re.fullmatch(r"/tasks/(\d+)", path)
+        delete = re.fullmatch(r"/tasks/(\d+)/delete", path)
         if method == "GET" and path == "/":
-            body, status = self.board(), "200 OK"
-        elif method == "POST" and path == "/tasks":
+            status, body = "200 OK", self.board()
+        elif method == "GET" and edit:
+            task = self.repo.get(int(edit[1]))
+            if task:
+                status, body = "200 OK", layout("<h1>Editar tarefa</h1>" + form(task) + "<p><a href='/'>Voltar</a></p>")
+        elif method == "POST" and (path == "/tasks" or item or delete):
             try:
-                size = int(environ.get("CONTENT_LENGTH") or 0)
-                if size < 0 or size > 8192:
-                    raise ValueError("Formulário muito grande.")
-                data = parse_qs(environ["wsgi.input"].read(size).decode("utf-8"), keep_blank_values=True)
-                self.repo.create(data.get("title", [""])[0], data.get("description", [""])[0], data.get("state", [""])[0])
+                if delete:
+                    if not self.repo.delete(int(delete[1])):
+                        raise LookupError("Tarefa não encontrada.")
+                else:
+                    size = int(environ.get("CONTENT_LENGTH") or 0)
+                    if size < 0 or size > 8192:
+                        raise ValueError("Formulário muito grande.")
+                    data = parse_qs(environ["wsgi.input"].read(size).decode("utf-8"), keep_blank_values=True)
+                    values = (data.get("title", [""])[0], data.get("description", [""])[0], data.get("state", [""])[0])
+                    if item:
+                        if not self.repo.update(int(item[1]), *values):
+                            raise LookupError("Tarefa não encontrada.")
+                    else:
+                        self.repo.create(*values)
                 start_response("303 See Other", [("Location", "/")])
                 return [b""]
-            except (ValueError, UnicodeError) as exc:
-                body, status = layout(f"<h1>Dados inválidos</h1><p>{escape(str(exc))}</p><a href='/'>Voltar</a>"), "400 Bad Request"
-        else:
-            body, status = layout("<h1>Página não encontrada</h1>"), "404 Not Found"
+            except (ValueError, UnicodeError, LookupError) as exc:
+                status = "404 Not Found" if isinstance(exc, LookupError) else "400 Bad Request"
+                body = layout(f"<h1>Não foi possível concluir</h1><p>{escape(str(exc))}</p><a href='/'>Voltar</a>")
         data = body.encode("utf-8")
         start_response(status, headers + [("Content-Length", str(len(data)))])
         return [data]
