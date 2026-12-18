@@ -1,0 +1,17 @@
+@startuml
+left to right direction
+actor "Operador de logística" as Operador
+rectangle TaskFlow {
+  usecase "Consultar painel" as Consultar
+  usecase "Cadastrar tarefa" as Criar
+  usecase "Editar tarefa" as Editar
+  usecase "Excluir tarefa" as Excluir
+  usecase "Definir prioridade" as Prioridade
+}
+Operador -- Consultar
+Operador -- Criar
+Operador -- Editar
+Operador -- Excluir
+Criar ..> Prioridade : <<include>>
+Editar ..> Prioridade : <<include>>
+@enduml
