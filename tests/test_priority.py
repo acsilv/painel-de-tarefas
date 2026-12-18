@@ -1,4 +1,5 @@
 """Testes da mudança de escopo."""
+from contextlib import closing
 import sqlite3
 import sys
 import tempfile
@@ -23,7 +24,7 @@ class PriorityTests(unittest.TestCase):
     def test_legacy_database(self):
         with tempfile.TemporaryDirectory() as folder:
             path = str(Path(folder) / "db.sqlite3")
-            with sqlite3.connect(path) as db:
+            with closing(sqlite3.connect(path)) as db, db:
                 db.execute("CREATE TABLE tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, description TEXT NOT NULL, state TEXT NOT NULL)")
                 db.execute("INSERT INTO tasks (title, description, state) VALUES ('Rota', '', 'A fazer')")
             self.assertEqual(Repository(path).get(1).priority, "Normal")
