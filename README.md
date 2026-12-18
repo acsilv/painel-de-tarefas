@@ -10,7 +10,7 @@ Requer Python 3.12 ou superior. Não há dependências externas para executar o 
 python run.py
 ```
 
-Abra http://127.0.0.1:8000. O banco SQLite é criado em `taskflow.sqlite3`. As variáveis opcionais `PORT` e `TASKFLOW_DB` definem a porta e o caminho do banco. O servidor é destinado a demonstração local.
+Abra http://127.0.0.1:8000. O painel consulta alterações a cada 5 segundos. O banco SQLite é criado em `taskflow.sqlite3`. As variáveis opcionais `PORT` e `TASKFLOW_DB` definem a porta e o caminho do banco. O servidor é destinado a demonstração local.
 
 ## Verificar
 

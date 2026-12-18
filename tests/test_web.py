@@ -50,3 +50,10 @@ class WebTests(unittest.TestCase):
     def test_invalid_form(self):
         response, _ = self.request("POST", "/tasks", dict(title="", state="A fazer"))
         self.assertTrue(response["status"].startswith("400"))
+
+    def test_board_fragment(self):
+        self.repo.create("Carga", "", "A fazer")
+        response, fragment = self.request("GET", "/board")
+        self.assertEqual(response["headers"]["Cache-Control"], "no-store")
+        self.assertIn("Carga", fragment)
+        self.assertNotIn("<!doctype", fragment)

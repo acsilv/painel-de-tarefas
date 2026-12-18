@@ -43,7 +43,7 @@ class Application:
     def __init__(self, repository):
         self.repo = repository
 
-    def board(self):
+    def board_fragment(self):
         tasks = self.repo.list()
         columns = []
         for state in STATES:
@@ -55,7 +55,27 @@ class Application:
                 for t in tasks if t.state == state
             )
             columns.append(f"<section><h2>{escape(state)}</h2>{cards or '<p>Sem tarefas.</p>'}</section>")
-        return layout("<h1>Painel de tarefas</h1>" + form() + "<div class='board'>" + "".join(columns) + "</div>")
+        return "".join(columns)
+
+    def board(self):
+        # Atualiza somente os cartões para preservar o formulário em edição.
+        script = """<script>
+        let previous = null;
+        async function refreshBoard() {
+          try {
+            const response = await fetch('/board', {cache: 'no-store'});
+            if (!response.ok) return;
+            const html = await response.text();
+            if (html !== previous) {
+              document.querySelector('.board').innerHTML = html;
+              previous = html;
+            }
+          } catch (_) { /* A próxima consulta tenta novamente. */ }
+        }
+        setInterval(refreshBoard, 5000);
+        </script>"""
+        return layout("<h1>Painel de tarefas</h1>" + form() + "<div class='board'>"
+                      + self.board_fragment() + "</div>" + script)
 
     def __call__(self, environ, start_response):
         import re
@@ -67,6 +87,9 @@ class Application:
         delete = re.fullmatch(r"/tasks/(\d+)/delete", path)
         if method == "GET" and path == "/":
             status, body = "200 OK", self.board()
+        elif method == "GET" and path == "/board":
+            status, body = "200 OK", self.board_fragment()
+            headers.append(("Cache-Control", "no-store"))
         elif method == "GET" and edit:
             task = self.repo.get(int(edit[1]))
             if task:
