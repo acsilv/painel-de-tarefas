@@ -1,46 +1,56 @@
-# TaskFlow
+# TaskFlow | Operação logística
 
-Sistema web de gestão de tarefas para a TechFlow Solutions, empresa fictícia do estudo de caso. O operador de logística cadastra, consulta, edita e exclui tarefas em um painel com três estados. A prioridade destaca tarefas críticas.
+[![Qualidade](https://github.com/acsilv/taskflow/actions/workflows/quality.yml/badge.svg)](https://github.com/acsilv/taskflow/actions/workflows/quality.yml) • [Kanban do desenvolvimento](https://github.com/users/acsilv/projects/1/views/2) • [Planejamento e critérios de aceite](docs/gestao.md)
 
-## Executar
+O TaskFlow é o protótipo web da TechFlow Solutions para uma startup de logística. O operador registra coletas e entregas, corrige dados e atualiza o estado de cada tarefa. A coordenação acompanha o volume de trabalho, a fração concluída e as tarefas críticas ainda abertas.
 
-Requer Python 3.12 ou superior. Não há dependências externas para executar o sistema.
+## Execução local
+
+Use Python 3.12 ou superior. A aplicação utiliza somente a biblioteca padrão.
 
 ```bash
+git clone https://github.com/acsilv/taskflow.git
+cd taskflow
 python run.py
 ```
 
-Abra http://127.0.0.1:8000. O painel consulta alterações a cada 5 segundos. O banco SQLite é criado em `taskflow.sqlite3`. As variáveis opcionais `PORT` e `TASKFLOW_DB` definem a porta e o caminho do banco. O servidor é destinado a demonstração local.
+Abra [o painel](http://127.0.0.1:8000). Se já tiver a pasta do código, execute apenas o último comando dentro dela. Para encerrar o servidor, pressione Ctrl+C. O arquivo local `taskflow.sqlite3` armazena os registros. As variáveis opcionais `PORT` e `TASKFLOW_DB` definem a porta e o caminho do banco.
 
-## Verificar
+### Exemplo de uso
+
+1. Cadastre “Liberar carga 42”, escolha “A fazer” e atribua a prioridade “Crítica”.
+2. Em **Editar**, altere o estado para “Em progresso”. A tarefa ainda conta como crítica em aberto.
+3. Edite novamente para “Concluído”. A contagem de urgências diminui e o percentual concluído sobe.
+4. Use **Excluir** e confirme para remover um registro de teste.
+
+O painel consulta o servidor a cada cinco segundos sem apagar o formulário. A taxa de conclusão é o número de tarefas concluídas dividido pelo total de tarefas existentes, arredondado para um percentual inteiro. Um quadro vazio mostra 0%. É uma fotografia da fila atual. Exclusões alteram o denominador e o indicador não mede o desempenho individual.
+
+## Método e mudança de escopo
+
+O desenvolvimento segue Kanban com as colunas **A Fazer**, **Em Progresso** e **Concluído**. O [quadro no GitHub Projects](https://github.com/users/acsilv/projects/1/views/2) organiza o desenvolvimento. O painel da aplicação organiza o trabalho da equipe de logística.
+
+O escopo inicial compreendia cadastro, consulta, edição e exclusão de tarefas com título, descrição e estado. Na simulação, surgiu uma coleta com hora limite. A ordem de cadastro podia esconder a urgência entre os demais pedidos.
+
+O **cartão 11** incorporou a prioridade. O commit [f88a344](https://github.com/acsilv/taskflow/commit/f88a344) acrescentou os níveis Normal, Alta e Crítica. Na migração, registros antigos recebem Normal. Os [testes de regressão](https://github.com/acsilv/taskflow/commit/b362f92) verificam essa regra. A evolução [93fc2ca](https://github.com/acsilv/taskflow/commit/93fc2ca) coloca as críticas no topo de cada coluna, mantém a ordem das mais recentes em caso de empate e contabiliza urgências abertas. O cartão 12 trata dos indicadores.
+
+## Qualidade
 
 ```bash
-python -m unittest discover -s tests -v
 python -m compileall -q src tests run.py
 python -m tabnanny src tests run.py
+python -m unittest discover -s tests -v
 ```
 
-O workflow `.github/workflows/quality.yml` executa essas verificações em pushes e pull requests. Consulte a aba Actions após publicar.
+O [workflow Qualidade](.github/workflows/quality.yml) verifica sintaxe, indentação e 15 testes em Python 3.12 no Ubuntu em cada push e pull request. Os testes usam bancos temporários e não afetam o painel local.
 
 ## Organização
 
-- `src/taskboard/domain.py` contém o modelo e as validações.
-- `src/taskboard/repository.py` implementa a persistência SQLite.
-- `src/taskboard/web.py` implementa as rotas HTTP e a interface.
-- `tests/` contém os testes automatizados.
-- `docs/` reúne os diagramas UML e o planejamento.
+- `run.py` inicia o servidor local.
+- `src/taskboard/domain.py` define a tarefa e valida os campos.
+- `src/taskboard/repository.py` executa as operações e a migração em SQLite.
+- `src/taskboard/web.py` recebe requisições e envia as respostas HTTP.
+- `src/taskboard/painel.py`, `estilo.css` e `painel.js` compõem a interface.
+- `tests/` reúne os testes de domínio, persistência, migração e HTTP.
+- `docs/` contém o [diagrama de casos de uso](docs/casos-de-uso.puml), o [diagrama de classes](docs/classes.puml) e o planejamento.
 
-## Metodologia e mudança de escopo
-
-Adotamos Kanban para acompanhar o trabalho em A fazer, Em progresso e Concluído. O planejamento dos 11 cartões está em [gestão](docs/gestao.md). O quadro real deve ser configurado no GitHub Projects.
-
-Após a versão inicial do CRUD, a equipe de logística solicitou identificar tarefas críticas. O cartão 11 acrescentou os níveis Normal, Alta e Crítica ao modelo, formulário e banco. Bancos anteriores recebem o valor Normal. Os testes cobrem a validação e a migração.
-
-## Limites
-
-A aplicação é uma demonstração local, sem autenticação ou controle de acesso. Para uso em produção seriam necessários controles de segurança e implantação adequados.
-
-## Referências
-
-- [GitHub Actions para Python](https://docs.github.com/en/actions/tutorials/build-and-test-code/python)
-- [Quadros no GitHub Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/customizing-the-board-layout)
+O servidor escuta apenas em 127.0.0.1. O protótipo não possui login, permissões por usuário ou histórico de produtividade. Para a demonstração, utilize dados fictícios.

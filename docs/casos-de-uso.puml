@@ -1,17 +1,21 @@
 @startuml
 left to right direction
-actor "Operador de logística" as Operador
+actor "Operador de logística" as O
+actor "Coordenação" as C
 rectangle TaskFlow {
-  usecase "Consultar painel" as Consultar
-  usecase "Cadastrar tarefa" as Criar
-  usecase "Editar tarefa" as Editar
-  usecase "Excluir tarefa" as Excluir
-  usecase "Definir prioridade" as Prioridade
+ usecase "Consultar painel" as Ver
+ usecase "Cadastrar tarefa" as Criar
+ usecase "Editar tarefa" as Editar
+ usecase "Excluir tarefa" as Excluir
+ usecase "Definir prioridade" as Priorizar
+ usecase "Ver indicadores" as Medir
 }
-Operador -- Consultar
-Operador -- Criar
-Operador -- Editar
-Operador -- Excluir
-Criar ..> Prioridade : <<include>>
-Editar ..> Prioridade : <<include>>
+O -- Ver
+O -- Criar
+O -- Editar
+O -- Excluir
+C -- Ver
+Ver ..> Medir : <<include>>
+Criar ..> Priorizar : <<include>>
+Editar ..> Priorizar : <<include>>
 @enduml

@@ -1,13 +1,15 @@
 @startuml
 class Application {
-  - repo: Repository
+  + repo: Repository
   + board(): str
+  + board_fragment(): str
   + __call__(environ, start_response)
 }
 class Repository {
-  - path: str
-  + list(): list
-  + get(task_id): Task
+  + path: str
+  + connect(): Connection
+  + list(): list[Task]
+  + get(task_id): Task | None
   + create(title, description, state, priority): int
   + update(task_id, title, description, state, priority): bool
   + delete(task_id): bool
@@ -20,5 +22,5 @@ class Task {
   + priority: str
 }
 Application --> "1" Repository : utiliza
-Repository ..> "0..*" Task : persiste e recupera
+Repository ..> Task : cria e recupera
 @enduml
