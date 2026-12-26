@@ -57,3 +57,39 @@ class WebTests(unittest.TestCase):
         self.assertEqual(response["headers"]["Cache-Control"], "no-store")
         self.assertIn("Carga", fragment)
         self.assertNotIn("<!doctype", fragment)
+
+    def test_indicadores_vazios(self):
+        _, painel = self.request("GET", "/board")
+        self.assertIn("0 de 0", painel)
+        self.assertIn(">0%</b>", painel)
+
+    def test_indicadores_apos_conclusao(self):
+        codigo = self.repo.create("Volume", "", "A fazer", "Crítica")
+        self.repo.create("Carga", "", "Em progresso", "Normal")
+        _, antes = self.request("GET", "/board")
+        self.assertIn("Críticas em aberto <b>1</b>", antes)
+        self.repo.update(codigo, "Volume", "", "Concluído", "Crítica")
+        _, depois = self.request("GET", "/board")
+        self.assertIn("Críticas em aberto <b>0</b>", depois)
+        self.assertIn("1 de 2", depois)
+        self.assertIn(">50%</b>", depois)
+
+    def test_ordenacao_por_prioridade(self):
+        for nivel in ("Crítica", "Alta", "Normal"):
+            self.repo.create(f"Pedido {nivel}", "", "A fazer", nivel)
+        _, painel = self.request("GET", "/board")
+        self.assertLess(painel.index("Pedido Crítica"), painel.index("Pedido Alta"))
+        self.assertLess(painel.index("Pedido Alta"), painel.index("Pedido Normal"))
+
+    def test_nao_altera_tarefa_invalida(self):
+        codigo = self.repo.create("Fatura", "", "A fazer")
+        campos = dict(title="Fatura", state="Concluído", priority="Fora da lista")
+        resposta, _ = self.request("POST", f"/tasks/{codigo}", campos)
+        self.assertTrue(resposta["status"].startswith("400"))
+        self.assertEqual(self.repo.get(codigo).state, "A fazer")
+
+    def test_registro_inexistente(self):
+        resposta, _ = self.request("GET", "/tasks/999/edit")
+        self.assertTrue(resposta["status"].startswith("404"))
+        resposta, _ = self.request("POST", "/tasks/999/delete")
+        self.assertTrue(resposta["status"].startswith("404"))
