@@ -1,0 +1,55 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3f6fa; color: #172d49; font: 16px "Segoe UI", sans-serif; }
+header { background: #102841; color: #e0edf5; }
+header div, main { width: min(94%, 1180px); margin: auto; }
+header div { display: flex; align-items: center; gap: 22px; padding: 15px 0; }
+header strong { color: #6ae5cd; font-size: 23px; letter-spacing: -.6px; }
+main { padding-bottom: 40px; }
+.linha, .resumo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-size: 29px; letter-spacing: -.7px; margin: 24px 0; }
+small, p, #sincronia { color: #52687a; }
+#sincronia, label, .nivel { font-size: 14px; font-weight: 600; }
+.editor, article { background: white; padding: 18px; border: 1px solid #dbe3ec; border-radius: 12px; }
+.editor { display: grid; grid-template-columns: 1fr 1.1fr 168px 136px auto; gap: 14px; align-items: end; }
+label, section { min-width: 0; }
+input, textarea, select, button {
+    width: 100%; height: 43px; padding: 9px; border: 1px solid #aebfce; border-radius: 7px;
+    font: 16px "Segoe UI", sans-serif; background: white; color: inherit;
+}
+input, textarea, select { display: block; margin-top: 5px; }
+textarea { resize: vertical; min-height: 43px; }
+button, a { font-weight: 600; cursor: pointer; color: #006b65; }
+button { border: 0; }
+.editor button { background: #006b65; color: white; padding: 0 18px; }
+.editor button:hover { background: #005352; }
+.resumo { margin: 23px 0; justify-content: flex-start; flex-wrap: wrap; }
+.resumo span:last-child { margin-left: auto; }
+.resumo b { margin-left: 4px; }
+progress { accent-color: #007d70; width: 180px; }
+.colunas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+section { border-top: 4px solid #6684a4; background: #e6edf5; border-radius: 8px; padding: 15px; }
+section:nth-child(2) { border-color: #bd7206; }
+section:last-child { border-color: #008474; }
+h2 { font-size: 18px; margin: 0 0 14px; }
+h2 span { font-size: 15px; float: right; }
+article { margin-top: 12px; overflow-wrap: anywhere; }
+.nivel { padding: 3px 10px; border-radius: 20px; color: #405773; background: #eaf0f6; }
+[data-nivel="Crítica"] { background: #ffdee2; color: #a11c31; }
+[data-nivel="Alta"] { background: #fff0cc; color: #80510b; }
+h3 { font-size: 19px; margin: 12px 0 6px; }
+p { margin: 0 0 15px; white-space: pre-wrap; }
+.vazio { padding: 24px 0; text-align: center; }
+.excluir button { color: #9b2940; background: transparent; height: auto; padding: 3px 0; }
+.excluir button:hover { text-decoration: underline; }
+@media (max-width: 980px) {
+    .editor { grid-template-columns: 1fr 1fr; }
+    .colunas { gap: 8px; }
+    section { padding: 9px; }
+}
+@media (max-width: 740px) {
+    .editor, .colunas { grid-template-columns: 1fr; }
+    .resumo span:last-child { margin-left: 0; }
+    main > .linha { display: block; margin-bottom: 12px; }
+    progress { width: 28%; }
+    header div { gap: 12px; font-size: 14px; }
+}
