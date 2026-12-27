@@ -51,5 +51,5 @@ p { margin: 0 0 15px; white-space: pre-wrap; }
     .resumo span:last-child { margin-left: 0; }
     main > .linha { display: block; margin-bottom: 12px; }
     progress { width: 28%; }
-    header div { gap: 12px; font-size: 14px; }
+    header div { flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
 }

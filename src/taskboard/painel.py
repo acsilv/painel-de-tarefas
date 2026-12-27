@@ -15,11 +15,11 @@ def layout(content: str) -> str:
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>TaskFlow | Operação logística</title>
+    <title>Painel de Tarefas | Operação logística</title>
     <style>{ESTILO}</style>
 </head>
 <body>
-    <header><div><strong>TaskFlow</strong> Operação logística</div></header>
+    <header><div><strong>Painel de Tarefas</strong> Operação logística</div></header>
     <main>{content}</main>
     <script>{SCRIPT}</script>
 </body>

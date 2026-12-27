@@ -32,7 +32,7 @@ class Application:
     def board(self):
         # O formulário fica fora do trecho atualizado periodicamente.
         return layout(f"""<div class="linha">
-            <h1>Painel de tarefas</h1>
+            <h1>Quadro da operação</h1>
             <span id="sincronia" role="status">Atualização automática • 5 s</span>
             </div>{form()}<div id="quadro">{self.board_fragment()}</div>""")
 

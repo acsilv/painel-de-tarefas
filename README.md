@@ -1,20 +1,20 @@
-# TaskFlow | Operação logística
+# Painel de Tarefas | Operação logística
 
-[![Qualidade](https://github.com/acsilv/taskflow/actions/workflows/quality.yml/badge.svg)](https://github.com/acsilv/taskflow/actions/workflows/quality.yml) • [Kanban do desenvolvimento](https://github.com/users/acsilv/projects/1/views/2) • [Planejamento e critérios de aceite](docs/gestao.md)
+[![Qualidade](https://github.com/acsilv/painel-de-tarefas/actions/workflows/quality.yml/badge.svg)](https://github.com/acsilv/painel-de-tarefas/actions/workflows/quality.yml) • [Kanban do desenvolvimento](https://github.com/users/acsilv/projects/1/views/2) • [Planejamento e critérios de aceite](docs/gestao.md)
 
-O TaskFlow é o protótipo web da TechFlow Solutions para uma startup de logística. O operador registra coletas e entregas, corrige dados e atualiza o estado de cada tarefa. A coordenação acompanha o volume de trabalho, a fração concluída e as tarefas críticas ainda abertas.
+O Painel de Tarefas é o protótipo web da TechFlow Solutions para uma startup de logística. O operador registra coletas e entregas, corrige dados e atualiza o estado de cada tarefa. A coordenação acompanha o volume de trabalho, a fração concluída e as tarefas críticas ainda abertas.
 
 ## Execução local
 
 Use Python 3.12 ou superior. A aplicação utiliza somente a biblioteca padrão.
 
 ```bash
-git clone https://github.com/acsilv/taskflow.git
-cd taskflow
+git clone https://github.com/acsilv/painel-de-tarefas.git
+cd painel-de-tarefas
 python run.py
 ```
 
-Abra [o painel](http://127.0.0.1:8000). Se já tiver a pasta do código, execute apenas o último comando dentro dela. Para encerrar o servidor, pressione Ctrl+C. O arquivo local `taskflow.sqlite3` armazena os registros. As variáveis opcionais `PORT` e `TASKFLOW_DB` definem a porta e o caminho do banco.
+Abra [o painel](http://127.0.0.1:8000). Se já tiver a pasta do código, execute apenas o último comando dentro dela. Para encerrar o servidor, pressione Ctrl+C. O arquivo local `tarefas.sqlite3` armazena os registros. As variáveis opcionais `PORT` e `PAINEL_DB` definem a porta e o caminho do banco.
 
 ### Exemplo de uso
 
@@ -31,7 +31,7 @@ O desenvolvimento segue Kanban com as colunas **A Fazer**, **Em Progresso** e **
 
 O escopo inicial compreendia cadastro, consulta, edição e exclusão de tarefas com título, descrição e estado. Na simulação, surgiu uma coleta com hora limite. A ordem de cadastro podia esconder a urgência entre os demais pedidos.
 
-O **cartão 11** incorporou a prioridade. O commit [f88a344](https://github.com/acsilv/taskflow/commit/f88a344) acrescentou os níveis Normal, Alta e Crítica. Na migração, registros antigos recebem Normal. Os [testes de regressão](https://github.com/acsilv/taskflow/commit/b362f92) verificam essa regra. A evolução [93fc2ca](https://github.com/acsilv/taskflow/commit/93fc2ca) coloca as críticas no topo de cada coluna, mantém a ordem das mais recentes em caso de empate e contabiliza urgências abertas. O cartão 12 trata dos indicadores.
+O **cartão 11** incorporou a prioridade. O commit [f88a344](https://github.com/acsilv/painel-de-tarefas/commit/f88a344) acrescentou os níveis Normal, Alta e Crítica. Na migração, registros antigos recebem Normal. Os [testes de regressão](https://github.com/acsilv/painel-de-tarefas/commit/b362f92) verificam essa regra. A evolução [93fc2ca](https://github.com/acsilv/painel-de-tarefas/commit/93fc2ca) coloca as críticas no topo de cada coluna, mantém a ordem das mais recentes em caso de empate e contabiliza urgências abertas. O cartão 12 trata dos indicadores.
 
 ## Qualidade
 

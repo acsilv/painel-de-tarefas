@@ -2,7 +2,7 @@
 left to right direction
 actor "Operador de logística" as O
 actor "Coordenação" as C
-rectangle TaskFlow {
+rectangle "Painel de Tarefas" {
  usecase "Consultar painel" as Ver
  usecase "Cadastrar tarefa" as Criar
  usecase "Editar tarefa" as Editar

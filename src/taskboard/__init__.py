@@ -1,1 +1,1 @@
-"""Aplicação web TaskFlow."""
+"""Aplicação web Painel de Tarefas."""
