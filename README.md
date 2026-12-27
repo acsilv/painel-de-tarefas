@@ -1,6 +1,6 @@
 # Painel de Tarefas | Operação logística
 
-[![Qualidade](https://github.com/acsilv/painel-de-tarefas/actions/workflows/quality.yml/badge.svg)](https://github.com/acsilv/painel-de-tarefas/actions/workflows/quality.yml) • [Kanban do desenvolvimento](https://github.com/users/acsilv/projects/1/views/2) • [Planejamento e critérios de aceite](docs/gestao.md)
+[![Qualidade](https://github.com/acsilv/painel-de-tarefas/actions/workflows/quality.yml/badge.svg)](https://github.com/acsilv/painel-de-tarefas/actions/workflows/quality.yml) • [Kanban detalhado](https://github.com/users/acsilv/projects/1/views/3) • [Planejamento e critérios de aceite](docs/gestao.md)
 
 O Painel de Tarefas é o protótipo web da TechFlow Solutions para uma startup de logística. O operador registra coletas e entregas, corrige dados e atualiza o estado de cada tarefa. A coordenação acompanha o volume de trabalho, a fração concluída e as tarefas críticas ainda abertas.
 
@@ -27,7 +27,7 @@ O painel consulta o servidor a cada cinco segundos sem apagar o formulário. A t
 
 ## Método e mudança de escopo
 
-O desenvolvimento segue Kanban com as colunas **A Fazer**, **Em Progresso** e **Concluído**. O [quadro no GitHub Projects](https://github.com/users/acsilv/projects/1/views/2) organiza o desenvolvimento. O painel da aplicação organiza o trabalho da equipe de logística.
+O desenvolvimento segue Kanban com as colunas **A Fazer**, **Em Progresso** e **Concluído**. O [quadro no GitHub Projects](https://github.com/users/acsilv/projects/1/views/3) organiza o desenvolvimento. O painel da aplicação organiza o trabalho da equipe de logística.
 
 O escopo inicial compreendia cadastro, consulta, edição e exclusão de tarefas com título, descrição e estado. Na simulação, surgiu uma coleta com hora limite. A ordem de cadastro podia esconder a urgência entre os demais pedidos.
 
