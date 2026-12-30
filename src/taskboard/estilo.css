@@ -33,12 +33,23 @@ section:last-child { border-color: #008474; }
 h2 { font-size: 18px; margin: 0 0 14px; }
 h2 span { font-size: 15px; float: right; }
 article { margin-top: 12px; overflow-wrap: anywhere; }
+article[draggable="true"] { cursor: grab; }
+article.arrastando { opacity: .55; cursor: grabbing; }
+.recebendo { outline: 2px dashed #0a7e71; outline-offset: 2px; background: #dcefeb; }
 .nivel { padding: 3px 10px; border-radius: 20px; color: #405773; background: #eaf0f6; }
 [data-nivel="Crítica"] { background: #ffdee2; color: #a11c31; }
 [data-nivel="Alta"] { background: #fff0cc; color: #80510b; }
 h3 { font-size: 19px; margin: 12px 0 6px; }
 p { margin: 0 0 15px; white-space: pre-wrap; }
 .vazio { padding: 24px 0; text-align: center; }
+.mover { display: flex; align-items: end; gap: 8px; margin: 12px 0 0; }
+.mover label { flex: 1; font-size: 12px; }
+.mover select { height: 36px; margin-top: 4px; font-size: 14px; }
+.mover button, .edicao .editor button { width: auto; height: 36px; padding: 0 12px; background: #006b65; color: white; font-size: 14px; }
+.edicao { margin-top: 12px; padding-top: 10px; border-top: 1px solid #dbe3ec; }
+.edicao summary { color: #006b65; font-weight: 600; cursor: pointer; }
+.edicao .editor { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.edicao textarea { min-height: 70px; }
 .excluir button { color: #9b2940; background: transparent; height: auto; padding: 3px 0; }
 .excluir button:hover { text-decoration: underline; }
 @media (max-width: 980px) {

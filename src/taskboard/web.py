@@ -22,6 +22,15 @@ def ler_formulario(environ):
     )
 
 
+def ler_estado(environ):
+    """Lê apenas a nova coluna escolhida para um cartão do Kanban."""
+    tamanho = int(environ.get("CONTENT_LENGTH") or 0)
+    if not 0 <= tamanho <= 16384:
+        raise ValueError("Formulário muito grande.")
+    corpo = environ["wsgi.input"].read(tamanho).decode("utf-8")
+    return parse_qs(corpo, keep_blank_values=True).get("state", [""])[0]
+
+
 class Application:
     def __init__(self, repository: Repository):
         self.repo = repository
@@ -43,6 +52,7 @@ class Application:
         headers = [("Content-Type", "text/html; charset=utf-8")]
         edit = re.fullmatch(r"/tasks/([0-9]{1,18})/edit", path)
         item = re.fullmatch(r"/tasks/([0-9]{1,18})", path)
+        move = re.fullmatch(r"/tasks/([0-9]{1,18})/state", path)
         delete = re.fullmatch(r"/tasks/([0-9]{1,18})/delete", path)
         if method == "GET" and path == "/":
             status, body = "200 OK", self.board()
@@ -53,10 +63,13 @@ class Application:
             task = self.repo.get(int(edit[1]))
             if task:
                 status, body = "200 OK", layout("<h1>Editar tarefa</h1>" + form(task) + "<p><a href='/'>Voltar</a></p>")
-        elif method == "POST" and (path == "/tasks" or item or delete):
+        elif method == "POST" and (path == "/tasks" or item or move or delete):
             try:
                 if delete:
                     if not self.repo.delete(int(delete[1])):
+                        raise LookupError("Tarefa não encontrada.")
+                elif move:
+                    if not self.repo.move_state(int(move[1]), ler_estado(environ)):
                         raise LookupError("Tarefa não encontrada.")
                 else:
                     values = ler_formulario(environ)

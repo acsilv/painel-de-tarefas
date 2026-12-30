@@ -39,6 +39,7 @@ def form(task: Task | None = None) -> str:
     estado = task.state if task else STATES[0]
     prioridade = task.priority if task else PRIORITIES[0]
     destino = f"/tasks/{task.id}" if task else "/tasks"
+    botao = "Atualizar tarefa" if task else "Salvar tarefa"
     return f"""<form class="editor" method="post" action="{destino}">
         <label>Título
             <input name="title" required maxlength="120" value="{titulo}"
@@ -50,24 +51,33 @@ def form(task: Task | None = None) -> str:
         </label>
         <label>Estado<select name="state">{opcoes(STATES, estado)}</select></label>
         <label>Prioridade<select name="priority">{opcoes(PRIORITIES, prioridade)}</select></label>
-        <button type="submit">Salvar tarefa</button>
+        <button type="submit">{botao}</button>
     </form>"""
 
 
 def cartao(tarefa: Task) -> str:
-    return f"""<article>
+    return f"""<article draggable="true" data-task-id="{tarefa.id}">
         <div class="linha">
             <span class="nivel" data-nivel="{escape(tarefa.priority)}">{escape(tarefa.priority)}</span>
             <small>#{tarefa.id:03}</small>
         </div>
         <h3>{escape(tarefa.title)}</h3>
         <p>{escape(tarefa.description)}</p>
-        <div class="linha">
-            <a href="/tasks/{tarefa.id}/edit">Editar</a>
-            <form class="excluir" method="post" action="/tasks/{tarefa.id}/delete">
-                <button type="submit">Excluir</button>
-            </form>
-        </div>
+        <form class="mover" method="post" action="/tasks/{tarefa.id}/state">
+            <label>Etapa
+                <select name="state" aria-label="Etapa de {escape(tarefa.title)}">
+                    {opcoes(STATES, tarefa.state)}
+                </select>
+            </label>
+            <button type="submit">Mover</button>
+        </form>
+        <details class="edicao">
+            <summary>Editar dados</summary>
+            {form(tarefa)}
+        </details>
+        <form class="excluir" method="post" action="/tasks/{tarefa.id}/delete">
+            <button type="submit">Excluir</button>
+        </form>
     </article>"""
 
 
@@ -91,7 +101,7 @@ def painel(tarefas: list[Task]) -> str:
         # A ordenação estável mantém os cadastros mais recentes primeiro nos empates.
         grupo.sort(key=lambda t: PRIORITIES.index(t.priority), reverse=True)
         itens = "".join(cartao(t) for t in grupo)
-        colunas.append(f"""<section>
+        colunas.append(f"""<section data-state="{escape(estado)}">
             <h2>{escape(estado)} <span>{len(grupo)}</span></h2>
             {itens or '<p class="vazio">Sem tarefas.</p>'}
         </section>""")

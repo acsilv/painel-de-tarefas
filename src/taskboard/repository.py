@@ -2,7 +2,7 @@
 import sqlite3
 from contextlib import closing
 
-from .domain import Task, validate, validate_priority
+from .domain import STATES, Task, validate, validate_priority
 
 
 class Repository:
@@ -42,6 +42,12 @@ class Repository:
         values = (*validate(title, description, state), validate_priority(priority))
         with closing(self.connect()) as db, db:
             return db.execute("UPDATE tasks SET title = ?, description = ?, state = ?, priority = ? WHERE id = ?", (*values, task_id)).rowcount > 0
+
+    def move_state(self, task_id, state):
+        if state not in STATES:
+            raise ValueError("Estado inválido.")
+        with closing(self.connect()) as db, db:
+            return db.execute("UPDATE tasks SET state = ? WHERE id = ?", (state, task_id)).rowcount > 0
 
     def delete(self, task_id):
         with closing(self.connect()) as db, db:
