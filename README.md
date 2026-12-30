@@ -19,8 +19,8 @@ Abra [o painel](http://127.0.0.1:8000). Se já tiver a pasta do código, execute
 ### Exemplo de uso
 
 1. Cadastre “Liberar carga 42”, escolha “A fazer” e atribua a prioridade “Crítica”.
-2. Em **Editar**, altere o estado para “Em progresso”. A tarefa ainda conta como crítica em aberto.
-3. Edite novamente para “Concluído”. A contagem de urgências diminui e o percentual concluído sobe.
+2. No cartão, escolha “Em progresso” em **Etapa** e clique em **Mover**; também é possível arrastar o cartão para a coluna. A tarefa ainda conta como crítica em aberto.
+3. Abra **Editar dados** no próprio cartão para ajustar título, descrição, estado ou prioridade. A alteração atualiza a mesma tarefa. Ao movê-la para “Concluído”, a contagem de urgências diminui e o percentual concluído sobe.
 4. Use **Excluir** e confirme para remover um registro de teste.
 
 O painel consulta o servidor a cada cinco segundos sem apagar o formulário. A taxa de conclusão é o número de tarefas concluídas dividido pelo total de tarefas existentes, arredondado para um percentual inteiro. Um quadro vazio mostra 0%. É uma fotografia da fila atual. Exclusões alteram o denominador e o indicador não mede o desempenho individual.
